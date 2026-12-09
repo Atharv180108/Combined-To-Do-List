@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Combined To-Do</title>
+  <style>
+    :root {
+      --bg: #070a12;
+      --card: rgba(17, 24, 39, 0.58);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --s1: #818cf8;
+      --s2: #34d399;
+      --green: #10b981;
+      --red: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 18px;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Fluid Animated Background */
+    .fluid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #0f172a 0%, #070a12 75%);
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.42;
+      animation: floatFluid 18s ease-in-out infinite alternate;
+    }
+
+    .blob-1 {
+      width: 420px;
+      height: 420px;
+      background: #4f46e5;
+      top: -100px;
+      left: -80px;
+      animation-duration: 20s;
+    }
+
+    .blob-2 {
+      width: 380px;
+      height: 380px;
+      background: #0d9488;
+      bottom: -100px;
+      right: -60px;
+      animation-duration: 24s;
+      animation-delay: -5s;
+    }
+
+    .blob-3 {
+      width: 320px;
+      height: 320px;
+      background: #7c3aed;
+      top: 42%;
+      left: 48%;
+      transform: translate(-50%, -50%);
+      animation-duration: 22s;
+      animation-delay: -10s;
+    }
+
+    @keyframes floatFluid {
+      0%   { transform: translate(0px, 0px) scale(1); }
+      33%  { transform: translate(45px, -35px) scale(1.08); }
+      66%  { transform: translate(-35px, 40px) scale(0.94); }
+      100% { transform: translate(25px, 20px) scale(1.04); }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 740px;
+      z-index: 1;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #ffffff 30%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .badge {
+      background: rgba(99, 102, 241, 0.14);
+      color: #a5b4fc;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border: 1px solid rgba(99, 102, 241, 0.28);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    button:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+    button.secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      backdrop-filter: blur(10px);
+    }
+    button.secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    button.danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+    button.danger:hover {
+      background: rgba(239, 68, 68, 0.22);
+    }
+
+    /* Glass Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 10px;
+      color: #cbd5e1;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #10b981);
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Add Task Form */
+    .add-form {
+      display: grid;
+      grid-template-columns: 1fr 145px auto;
+      gap: 10px;
+    }
+
+    input, select {
+      background: rgba(9, 13, 22, 0.72);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 13px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Filter Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    /* Task List */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 12px 15px;
+      border-radius: 11px;
+      gap: 12px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .task-item:hover {
+      background: rgba(255, 255, 255, 0.055);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .task-left input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    .task-text {
+      font-size: 0.95rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .task-item.done .task-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .owner-tag {
+      font-size: 0.74rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .tag-s1 {
+      background: rgba(99, 102, 241, 0.18);
+      color: var(--s1);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+    }
+    .tag-s2 {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--s2);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    .del-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 8px;
+      font-size: 0.95rem;
+    }
+    .del-btn:hover {
+      color: var(--red);
+      background: rgba(239, 68, 68, 0.12);
+      transform: none;
+    }
+
+    .status-bar {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Setup Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+    .modal h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+    .modal label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    @media (max-width: 560px) {
+      .add-form {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fluid Background -->
+  <div class="fluid-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="title-wrap">
+        <h1>Combined To-Do</h1>
+        <span class="badge">Live Sync</span>
+      </div>
+      <div class="header-actions">
+        <button class="secondary" onclick="loadTasks()">↻ Sync</button>
+        <button class="secondary" onclick="openSetup()">Sync Config</button>
+      </div>
+    </header>
+
+    <!-- Progress -->
+    <div class="card">
+      <div class="progress-header">
+        <span id="progressLabel">Combined Progress: 0 / 0 completed</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- Add Task -->
+    <div class="card">
+      <form class="add-form" onsubmit="addTask(event)">
+        <input type="text" id="taskInput" placeholder="Add a study task or target..." required />
+        <select id="ownerSelect">
+          <option value="Student-1">Student-1</option>
+          <option value="Student-2">Student-2</option>
+        </select>
+        <button type="submit">+ Add</button>
+      </form>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="setFilter('All', this)">All</button>
+      <button class="tab" onclick="setFilter('Student-1', this)">Student-1</button>
+      <button class="tab" onclick="setFilter('Student-2', this)">Student-2</button>
+    </div>
+
+    <!-- Tasks -->
+    <div class="card">
+      <div class="task-list" id="taskList"></div>
+      <div class="status-bar">
+        <span id="syncStatus">Ready</span>
+        <button class="danger" style="padding:5px 11px; font-size:0.78rem;" onclick="clearDone()">Clear Completed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- One-Time Cloud Sync Setup Modal -->
+  <div class="modal-backdrop" id="setupModal">
+    <div class="modal">
+      <h3>Cloud Sync Setup (JSONBin)</h3>
+      <p style="font-size:0.84rem; color:var(--muted); line-height:1.45;">
+        One-time setup: your Bin ID and API Key will be saved permanently in this browser so you won't be asked again.
+      </p>
+
+      <label>JSONBin Bin ID</label>
+      <input type="text" id="cfgBinId" placeholder="e.g. 6757a1b2e41b4d34e4..." />
+
+      <label>JSONBin X-Master-Key</label>
+      <input type="text" id="cfgApiKey" placeholder="$2a$10$..." />
+
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:8px;">
+        <button class="secondary" id="cancelSetupBtn" onclick="closeSetup()">Cancel</button>
+        <button onclick="saveSetup()">Save & Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let tasks = [];
+    let currentFilter = 'All';
+
+    function getConfig() {
+      return {
+        binId: localStorage.getItem('combined_todo_bin_id') || '',
+        apiKey: localStorage.getItem('combined_todo_api_key') || '',
+        configured: localStorage.getItem('combined_todo_configured') === 'true'
+      };
+    }
+
+    function openSetup() {
+      const cfg = getConfig();
+      document.getElementById('cfgBinId').value = cfg.binId;
+      document.getElementById('cfgApiKey').value = cfg.apiKey;
+      document.getElementById('cancelSetupBtn').style.display = cfg.configured ? 'inline-block' : 'none';
+      document.getElementById('setupModal').classList.add('open');
+    }
+
+    function closeSetup() {
+      document.getElementById('setupModal').classList.remove('open');
+    }
+
+    function saveSetup() {
+      const binId = document.getElementById('cfgBinId').value.trim();
+      const apiKey = document.getElementById('cfgApiKey').value.trim();
+      if (!binId || !apiKey) return;
+
+      localStorage.setItem('combined_todo_bin_id', binId);
+      localStorage.setItem('combined_todo_api_key', apiKey);
+      localStorage.setItem('combined_todo_configured', 'true');
+      closeSetup();
+      loadTasks();
+    }
+
+    function setStatus(msg) {
+      document.getElementById('syncStatus').textContent = msg;
+    }
+
+    async function loadTasks() {
+      const cfg = getConfig();
+      if (!cfg.configured || !cfg.binId || !cfg.apiKey) {
+        openSetup();
+        return;
+      }
+      setStatus('Syncing...');
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${cfg.binId}/latest`, {
+          headers: { 'X-Master-Key': cfg.apiKey }
+        });
+        if (!res.ok) throw new Error('Fetch failed');
+        const data = await res.json();
+        tasks = Array.isArray(data.record.tasks) ? data.record.tasks : [];
+        render();
+        setStatus('Synced • ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      } catch (e) {
+        setStatus('Sync error — check Sync Config');
+      }
+    }
+
+    async function saveTasks() {
+      const cfg = getConfig();
+      if (!cfg.binId || !cfg.apiKey) return openSetup();
+      render();
+      setStatus('Saving...');
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${cfg.binId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': cfg.apiKey
+          },
+          body: JSON.stringify({ tasks })
+        });
+        if (!res.ok) throw new Error('Save failed');
+        setStatus('Saved • ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      } catch (e) {
+        setStatus('Save failed');
+      }
+    }
+
+    function addTask(e) {
+      e.preventDefault();
+      const input = document.getElementById('taskInput');
+      const owner = document.getElementById('ownerSelect').value;
+      const text = input.value.trim();
+      if (!text) return;
+
+      tasks.unshift({
+        id: Date.now().toString(),
+        text,
+        owner,
+        done: false
+      });
+      input.value = '';
+      saveTasks();
+    }
+
+    function toggleTask(id) {
+      tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      saveTasks();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasks();
+    }
+
+    function clearDone() {
+      tasks = tasks.filter(t => !t.done);
+      saveTasks();
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    function render() {
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
+
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.done).length;
+      const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+      document.getElementById('progressLabel').textContent = `Combined Progress: ${completed} / ${total} completed`;
+      document.getElementById('progressPercent').textContent = `${pct}%`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+
+      const filtered = currentFilter === 'All' ? tasks : tasks.filter(t => t.owner === currentFilter);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div style="text-align:center; color:var(--muted); padding:24px; font-size:0.9rem;">No tasks added yet.</div>`;
+        return;
+      }
+
+      filtered.forEach(task => {
+        const div = document.createElement('div');
+        div.className = 'task-item' + (task.done ? ' done' : '');
+
+        const tagClass = task.owner === 'Student-2' ? 'tag-s2' : 'tag-s1';
+
+        div.innerHTML = `
+          <div class="task-left">
+            <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask('${task.id}')" />
+            <span class="task-text">${escapeHtml(task.text)}</span>
+          </div>
+          <span class="owner-tag ${tagClass}">${escapeHtml(task.owner)}</span>
+          <button class="del-btn" onclick="deleteTask('${task.id}')" title="Delete">✕</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    loadTasks();
+    setInterval(loadTasks, 30000);
+  </script>
+</body>
+</html>
