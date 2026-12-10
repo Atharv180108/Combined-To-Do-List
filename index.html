@@ -3,533 +3,876 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Combined To-Do</title>
+  <title>JEE Target Tracker — Cloud Sync</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #070a12;
-      --card: rgba(17, 24, 39, 0.58);
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #08090d;
+      --card-bg: rgba(18, 21, 28, 0.65);
+      --card-hover: rgba(26, 31, 41, 0.85);
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --border-focus: rgba(99, 102, 241, 0.4);
+      --text-pri: #f1f5f9;
+      --text-sec: #94a3b8;
+      --text-muted: #475569;
       --accent: #6366f1;
-      --accent-hover: #4f46e5;
-      --s1: #818cf8;
-      --s2: #34d399;
-      --green: #10b981;
-      --red: #f87171;
+      --accent-glow: rgba(99, 102, 241, 0.22);
+
+      --color-pc: #38bdf8;
+      --color-ioc: #fbbf24;
+      --color-oc: #f43f5e;
+      --color-adv: #a855f7;
+      --color-phy: #38bdf8;
+      --color-chem: #f43f5e;
+      --color-math: #10b981;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
       background-color: var(--bg);
-      color: var(--text);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(244, 63, 94, 0.07) 0%, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-pri);
       min-height: 100vh;
-      padding: 28px 18px;
-      display: flex;
-      justify-content: center;
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    /* Fluid Animated Background */
-    .fluid-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 0%, #0f172a 0%, #070a12 75%);
-    }
-
-    .blob {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(95px);
-      opacity: 0.42;
-      animation: floatFluid 18s ease-in-out infinite alternate;
-    }
-
-    .blob-1 {
-      width: 420px;
-      height: 420px;
-      background: #4f46e5;
-      top: -100px;
-      left: -80px;
-      animation-duration: 20s;
-    }
-
-    .blob-2 {
-      width: 380px;
-      height: 380px;
-      background: #0d9488;
-      bottom: -100px;
-      right: -60px;
-      animation-duration: 24s;
-      animation-delay: -5s;
-    }
-
-    .blob-3 {
-      width: 320px;
-      height: 320px;
-      background: #7c3aed;
-      top: 42%;
-      left: 48%;
-      transform: translate(-50%, -50%);
-      animation-duration: 22s;
-      animation-delay: -10s;
-    }
-
-    @keyframes floatFluid {
-      0%   { transform: translate(0px, 0px) scale(1); }
-      33%  { transform: translate(45px, -35px) scale(1.08); }
-      66%  { transform: translate(-35px, 40px) scale(0.94); }
-      100% { transform: translate(25px, 20px) scale(1.04); }
+      padding: 2.2rem 1.25rem 6rem;
     }
 
     .container {
-      width: 100%;
-      max-width: 740px;
-      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
     }
 
     header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 22px;
-      flex-wrap: wrap;
-      gap: 12px;
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.4rem;
+      border-bottom: 1px solid var(--border-subtle);
     }
 
-    .title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    h1 {
-      font-size: 1.55rem;
+    .header-info h1 {
+      font-size: 1.7rem;
       font-weight: 700;
-      letter-spacing: -0.025em;
-      background: linear-gradient(135deg, #ffffff 30%, #cbd5e1 100%);
+      letter-spacing: -0.035em;
+      background: linear-gradient(135deg, #ffffff 60%, #94a3b8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
     }
 
-    .badge {
+    .sync-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 99px;
       background: rgba(99, 102, 241, 0.14);
-      color: #a5b4fc;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 500;
       border: 1px solid rgba(99, 102, 241, 0.28);
+      color: #a5b4fc;
+      -webkit-text-fill-color: #a5b4fc;
     }
 
-    .header-actions {
+    .header-info p {
+      font-size: 0.84rem;
+      color: var(--text-sec);
+      margin-top: 0.25rem;
+    }
+
+    .header-right {
       display: flex;
-      gap: 8px;
       align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
     }
 
-    button {
-      background: var(--accent);
-      color: white;
-      border: none;
-      padding: 9px 15px;
-      border-radius: 9px;
-      cursor: pointer;
-      font-size: 0.86rem;
+    .sync-actions {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .countdown-widget {
+      display: flex;
+      align-items: center;
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(16px);
+      padding: 0.6rem 1.05rem;
+      border-radius: 12px;
+      gap: 1rem;
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+    }
+
+    .countdown-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .countdown-label {
+      font-size: 0.66rem;
       font-weight: 600;
-      transition: all 0.2s ease;
-    }
-    button:hover {
-      background: var(--accent-hover);
-      transform: translateY(-1px);
-    }
-    button.secondary {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      color: var(--text);
-      backdrop-filter: blur(10px);
-    }
-    button.secondary:hover {
-      background: rgba(255, 255, 255, 0.1);
-    }
-    button.danger {
-      background: rgba(239, 68, 68, 0.12);
-      color: var(--red);
-      border: 1px solid rgba(239, 68, 68, 0.2);
-    }
-    button.danger:hover {
-      background: rgba(239, 68, 68, 0.22);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
     }
 
-    /* Glass Card */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
-    }
-
-    .progress-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.9rem;
-      font-weight: 500;
-      margin-bottom: 10px;
+    .countdown-digits {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 600;
       color: #cbd5e1;
+      margin-top: 1px;
     }
 
-    .progress-bar-bg {
-      width: 100%;
-      height: 10px;
-      background: rgba(255, 255, 255, 0.07);
-      border-radius: 999px;
+    .date-picker-wrap input[type="date"] {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      color: var(--text-sec);
+      font-size: 0.72rem;
+      padding: 0.35rem 0.55rem;
+      outline: none;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .date-picker-wrap input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.65);
+      cursor: pointer;
+    }
+
+    /* Progress Stats */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.8rem;
+    }
+
+    @media (max-width: 768px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .stat-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(14px);
+      padding: 1rem 1.15rem;
+      border-radius: 12px;
+    }
+
+    .stat-box-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-sec);
+    }
+
+    .stat-box-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin: 0.4rem 0 0.55rem;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-bar-bg {
+      background: rgba(255, 255, 255, 0.06);
+      height: 4px;
+      border-radius: 99px;
       overflow: hidden;
     }
 
-    .progress-bar-fill {
+    .stat-bar-val {
       height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #6366f1, #10b981);
-      border-radius: 999px;
-      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 99px;
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    /* Add Task Form */
-    .add-form {
-      display: grid;
-      grid-template-columns: 1fr 145px auto;
-      gap: 10px;
+    .bar-overall { background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .bar-phy { background: var(--color-phy); }
+    .bar-chem { background: var(--color-chem); }
+    .bar-math { background: var(--color-math); }
+
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 0.25rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      width: fit-content;
+      margin-bottom: 1.8rem;
+      flex-wrap: wrap;
     }
 
-    input, select {
-      background: rgba(9, 13, 22, 0.72);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 13px;
-      border-radius: 9px;
-      font-size: 0.92rem;
+    .filter-btn {
+      background: transparent;
+      border: none;
       outline: none;
-      transition: border-color 0.2s;
-    }
-    input:focus, select:focus {
-      border-color: var(--accent);
-    }
-
-    /* Filter Tabs */
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .tab {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 6px 15px;
-      border-radius: 999px;
-      font-size: 0.84rem;
+      padding: 0.45rem 0.95rem;
+      border-radius: 7px;
+      color: var(--text-sec);
+      font-size: 0.8rem;
       font-weight: 500;
-    }
-    .tab.active {
-      background: var(--accent);
-      color: white;
-      border-color: var(--accent);
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    /* Task List */
-    .task-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .filter-btn:hover { color: var(--text-pri); }
+
+    .filter-btn.active {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-weight: 600;
     }
 
-    .task-item {
+    .section-block { margin-bottom: 2rem; }
+
+    .section-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      padding: 12px 15px;
-      border-radius: 11px;
-      gap: 12px;
-      transition: background 0.2s, border-color 0.2s;
-    }
-    .task-item:hover {
-      background: rgba(255, 255, 255, 0.055);
-      border-color: rgba(255, 255, 255, 0.16);
+      margin-bottom: 0.65rem;
+      padding-left: 0.25rem;
     }
 
-    .task-left {
+    .section-heading-text {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-sec);
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 0.5rem;
+    }
+
+    .section-count-badge {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .chapter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-height: 40px;
+    }
+
+    .chapter-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      border-radius: 9px;
+      padding: 0.65rem 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: all 0.15s ease;
+    }
+
+    .chapter-item:hover {
+      background: var(--card-hover);
+      border-color: rgba(255, 255, 255, 0.13);
+    }
+
+    .chapter-item.dragging {
+      opacity: 0.35;
+      border-color: var(--accent);
+    }
+
+    .chapter-item.drag-over-top { border-top: 2px solid var(--accent); }
+    .chapter-item.drag-over-bottom { border-bottom: 2px solid var(--accent); }
+
+    .chapter-item-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .drag-handle {
+      cursor: grab;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      padding: 2px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .drag-handle:hover { color: var(--text-pri); }
+    .drag-handle svg { width: 14px; height: 14px; }
+
+    .tag {
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+    .tag-pc { background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.25); }
+    .tag-ioc { background: rgba(251, 191, 36, 0.12); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.25); }
+    .tag-oc { background: rgba(244, 63, 94, 0.12); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.25); }
+    .tag-adv { background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px dashed rgba(168, 85, 247, 0.4); }
+
+    .chapter-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
       flex: 1;
     }
 
-    .task-left input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--green);
-      cursor: pointer;
-    }
-
-    .task-text {
-      font-size: 0.95rem;
-      line-height: 1.4;
-      word-break: break-word;
-    }
-    .task-item.done .task-text {
-      text-decoration: line-through;
-      color: var(--muted);
-    }
-
-    .owner-tag {
-      font-size: 0.74rem;
-      padding: 4px 9px;
-      border-radius: 6px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
+    .chapter-name {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: #e2e8f0;
       white-space: nowrap;
-    }
-    .tag-s1 {
-      background: rgba(99, 102, 241, 0.18);
-      color: var(--s1);
-      border: 1px solid rgba(99, 102, 241, 0.28);
-    }
-    .tag-s2 {
-      background: rgba(16, 185, 129, 0.16);
-      color: var(--s2);
-      border: 1px solid rgba(16, 185, 129, 0.28);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: text;
+      border-radius: 4px;
+      padding: 1px 3px;
+      outline: none;
     }
 
-    .del-btn {
+    .chapter-name:focus {
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 1px var(--border-focus);
+      white-space: normal;
+    }
+
+    .chapter-name.all-done {
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .btn-edit-title {
       background: transparent;
-      color: var(--muted);
-      padding: 4px 8px;
-      font-size: 0.95rem;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      opacity: 0;
+      padding: 3px;
+      border-radius: 4px;
+      display: flex;
+      flex-shrink: 0;
     }
-    .del-btn:hover {
-      color: var(--red);
-      background: rgba(239, 68, 68, 0.12);
-      transform: none;
+    .chapter-item:hover .btn-edit-title { opacity: 1; }
+    .btn-edit-title:hover { color: var(--text-pri); background: rgba(255, 255, 255, 0.08); }
+    .btn-edit-title svg { width: 12px; height: 12px; }
+
+    .chapter-item-right {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-shrink: 0;
     }
 
-    .status-bar {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    .checkbox-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.74rem;
+      color: var(--text-sec);
+    }
+    .checkbox-pill:hover { color: var(--text-pri); }
+
+    .checkbox-pill input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .checkbox-pill input:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .checkbox-pill input:checked::before {
+      content: '';
+      width: 8px;
+      height: 4px;
+      border-left: 1.8px solid #ffffff;
+      border-bottom: 1.8px solid #ffffff;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    .btn-remove-chap {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 3px;
+      border-radius: 4px;
+      display: flex;
+      opacity: 0.45;
+    }
+    .btn-remove-chap:hover { color: #f87171; opacity: 1; background: rgba(248, 113, 113, 0.1); }
+    .btn-remove-chap svg { width: 14px; height: 14px; }
+
+    .footer-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 3.2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-subtle);
     }
 
-    /* Setup Modal */
-    .modal-backdrop {
+    .btn-util {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-sec);
+      font-size: 0.76rem;
+      font-weight: 500;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-util:hover { background: rgba(255, 255, 255, 0.09); color: var(--text-pri); }
+
+    .btn-add-highlight {
+      background: rgba(99, 102, 241, 0.14);
+      border-color: rgba(99, 102, 241, 0.3);
+      color: #c7d2fe;
+    }
+    .btn-add-highlight:hover { background: rgba(99, 102, 241, 0.24); color: #ffffff; }
+
+    /* Modals */
+    .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(3, 7, 18, 0.78);
+      background: rgba(0, 0, 0, 0.75);
       backdrop-filter: blur(8px);
-      display: none;
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      z-index: 50;
+      padding: 1rem;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
     }
-    .modal-backdrop.open {
-      display: flex;
-    }
-    .modal {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+    .modal-card {
+      background: #11141c;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
       width: 100%;
-      max-width: 430px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
-    }
-    .modal h3 {
-      font-size: 1.15rem;
-      font-weight: 600;
-    }
-    .modal label {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 2px;
+      max-width: 420px;
+      padding: 1.5rem;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.6);
     }
 
-    @media (max-width: 560px) {
-      .add-form {
-        grid-template-columns: 1fr;
-      }
+    .modal-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-pri); }
+    .modal-desc { font-size: 0.8rem; color: var(--text-sec); margin-bottom: 1.1rem; line-height: 1.45; }
+
+    .input-group { margin-bottom: 0.95rem; display: flex; flex-direction: column; gap: 0.35rem; }
+    .input-group label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+
+    .input-field {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      color: var(--text-pri);
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .input-field:focus { border-color: var(--accent); }
+
+    .modal-actions { display: flex; justify-content: flex-end; gap: 0.65rem; margin-top: 1.3rem; }
+
+    @media (max-width: 640px) {
+      header { flex-direction: column; align-items: flex-start; }
+      .header-right { width: 100%; justify-content: space-between; }
+      .countdown-widget { flex: 1; justify-content: space-between; }
+      .chapter-item { flex-wrap: wrap; }
+      .chapter-item-right { width: 100%; justify-content: flex-end; padding-top: 0.35rem; border-top: 1px solid rgba(255,255,255,0.04); }
     }
   </style>
 </head>
 <body>
-  <!-- Fluid Background -->
-  <div class="fluid-bg">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-  </div>
 
   <div class="container">
     <header>
-      <div class="title-wrap">
-        <h1>Combined To-Do</h1>
-        <span class="badge">Live Sync</span>
+      <div class="header-info">
+        <h1>JEE Target Tracker <span class="sync-pill" id="syncBadge">Local</span></h1>
+        <p id="syncStatusText">Stay focused, consistent, and structured.</p>
       </div>
-      <div class="header-actions">
-        <button class="secondary" onclick="loadTasks()">↻ Sync</button>
-        <button class="secondary" onclick="openSetup()">Sync Config</button>
+
+      <div class="header-right">
+        <div class="sync-actions">
+          <button class="btn-util" onclick="pullFromCloud()" title="Fetch latest progress from cloud">↻ Sync</button>
+          <button class="btn-util" onclick="openSyncModal()">Sync Config</button>
+        </div>
+        <div class="countdown-widget">
+          <div class="countdown-meta">
+            <span class="countdown-label">Target Countdown</span>
+            <span id="countdownDisplay" class="countdown-digits">00d 00h 00m</span>
+          </div>
+          <div class="date-picker-wrap">
+            <input type="date" id="targetDateInput" title="Set your target exam date" />
+          </div>
+        </div>
       </div>
     </header>
 
-    <!-- Progress -->
-    <div class="card">
-      <div class="progress-header">
-        <span id="progressLabel">Combined Progress: 0 / 0 completed</span>
-        <span id="progressPercent">0%</span>
+    <!-- Overview Bar Cards -->
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-box-title">Overall Prep</div>
+        <div id="statOverallNum" class="stat-box-num">0%</div>
+        <div class="stat-bar-bg"><div id="statOverallBar" class="stat-bar-val bar-overall" style="width: 0%"></div></div>
       </div>
-      <div class="progress-bar-bg">
-        <div class="progress-bar-fill" id="progressFill"></div>
+      <div class="stat-box">
+        <div class="stat-box-title">Physics</div>
+        <div id="statPhyNum" class="stat-box-num">0%</div>
+        <div class="stat-bar-bg"><div id="statPhyBar" class="stat-bar-val bar-phy" style="width: 0%"></div></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-title">Chemistry</div>
+        <div id="statChemNum" class="stat-box-num">0%</div>
+        <div class="stat-bar-bg"><div id="statChemBar" class="stat-bar-val bar-chem" style="width: 0%"></div></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-title">Maths</div>
+        <div id="statMathNum" class="stat-box-num">0%</div>
+        <div class="stat-bar-bg"><div id="statMathBar" class="stat-bar-val bar-math" style="width: 0%"></div></div>
       </div>
     </div>
 
-    <!-- Add Task -->
-    <div class="card">
-      <form class="add-form" onsubmit="addTask(event)">
-        <input type="text" id="taskInput" placeholder="Add a study task or target..." required />
-        <select id="ownerSelect">
-          <option value="Student-1">Student-1</option>
-          <option value="Student-2">Student-2</option>
+    <!-- Navigation / Subject Filter -->
+    <div class="filter-tabs">
+      <button class="filter-btn active" onclick="switchFilter('all')">All</button>
+      <button class="filter-btn" onclick="switchFilter('physics')">Physics</button>
+      <button class="filter-btn" onclick="switchFilter('chemistry')">Chemistry</button>
+      <button class="filter-btn" onclick="switchFilter('maths')">Maths</button>
+    </div>
+
+    <!-- Chapter Section Container -->
+    <div id="syllabusContainer"></div>
+
+    <!-- Bottom Actions -->
+    <div class="footer-bar">
+      <button class="btn-util btn-add-highlight" onclick="openAddModal()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Add Chapter
+      </button>
+
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <button class="btn-util" onclick="exportData()">Export JSON</button>
+        <button class="btn-util" onclick="document.getElementById('importFile').click()">Import JSON</button>
+        <button class="btn-util" onclick="resetToDefault()">Reset List</button>
+        <input type="file" id="importFile" style="display: none" accept=".json" onchange="importData(event)" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for Adding Custom Chapter -->
+  <div id="addModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-title">Add Chapter</div>
+      <div class="input-group">
+        <label>Chapter Name</label>
+        <input type="text" id="newChapName" class="input-field" placeholder="e.g. Fluid Mechanics" />
+      </div>
+      <div class="input-group">
+        <label>Subject</label>
+        <select id="newChapSub" class="input-field" onchange="checkModalBranchVisibility()">
+          <option value="physics">Physics</option>
+          <option value="chemistry">Chemistry</option>
+          <option value="maths">Maths</option>
         </select>
-        <button type="submit">+ Add</button>
-      </form>
-    </div>
-
-    <!-- Filter Tabs -->
-    <div class="tabs">
-      <button class="tab active" onclick="setFilter('All', this)">All</button>
-      <button class="tab" onclick="setFilter('Student-1', this)">Student-1</button>
-      <button class="tab" onclick="setFilter('Student-2', this)">Student-2</button>
-    </div>
-
-    <!-- Tasks -->
-    <div class="card">
-      <div class="task-list" id="taskList"></div>
-      <div class="status-bar">
-        <span id="syncStatus">Ready</span>
-        <button class="danger" style="padding:5px 11px; font-size:0.78rem;" onclick="clearDone()">Clear Completed</button>
+      </div>
+      <div class="input-group" id="branchSelectGroup" style="display: none;">
+        <label>Chemistry Branch</label>
+        <select id="newChapBranch" class="input-field">
+          <option value="PC">Physical Chemistry (PC)</option>
+          <option value="IOC">Inorganic Chemistry (IOC)</option>
+          <option value="OC">Organic Chemistry (OC)</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>Class</label>
+        <select id="newChapCls" class="input-field">
+          <option value="11">Class 11th</option>
+          <option value="12">Class 12th</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-util" onclick="closeAddModal()">Cancel</button>
+        <button class="btn-util btn-add-highlight" onclick="saveNewChapter()">Add</button>
       </div>
     </div>
   </div>
 
   <!-- One-Time Cloud Sync Setup Modal -->
-  <div class="modal-backdrop" id="setupModal">
-    <div class="modal">
-      <h3>Cloud Sync Setup (JSONBin)</h3>
-      <p style="font-size:0.84rem; color:var(--muted); line-height:1.45;">
-        One-time setup: your Bin ID and API Key will be saved permanently in this browser so you won't be asked again.
-      </p>
-
-      <label>JSONBin Bin ID</label>
-      <input type="text" id="cfgBinId" placeholder="e.g. 6757a1b2e41b4d34e4..." />
-
-      <label>JSONBin X-Master-Key</label>
-      <input type="text" id="cfgApiKey" placeholder="$2a$10$..." />
-
-      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:8px;">
-        <button class="secondary" id="cancelSetupBtn" onclick="closeSetup()">Cancel</button>
-        <button onclick="saveSetup()">Save & Connect</button>
+  <div id="syncModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-title">Cloud Sync Setup (JSONBin)</div>
+      <div class="modal-desc">One-time setup: your Bin ID and Master Key will stay saved in this browser so you can sync seamlessly between laptop and phone.</div>
+      <div class="input-group">
+        <label>JSONBin Bin ID</label>
+        <input type="text" id="cfgBinId" class="input-field" placeholder="e.g. 6757a1b2e41b4d34e4..." />
+      </div>
+      <div class="input-group">
+        <label>JSONBin X-Master-Key</label>
+        <input type="text" id="cfgApiKey" class="input-field" placeholder="$2a$10$..." />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-util" id="cancelSyncBtn" onclick="closeSyncModal()">Cancel</button>
+        <button class="btn-util btn-add-highlight" onclick="saveSyncConfig()">Save & Sync</button>
       </div>
     </div>
   </div>
 
   <script>
-    let tasks = [];
-    let currentFilter = 'All';
+    const DEFAULT_DATA = [
+      // --- CHEMISTRY ---
+      { id: 'c1', name: 'Some Basic Concepts of Chemistry', sub: 'chemistry', branch: 'PC', cls: '11', adv: false },
+      { id: 'c2', name: 'Structure of Atom', sub: 'chemistry', branch: 'PC', cls: '11', adv: false },
+      { id: 'c3', name: 'Periodic Classification', sub: 'chemistry', branch: 'IOC', cls: '11', adv: false },
+      { id: 'c4', name: 'Chemical Bonding & Molecular Structure', sub: 'chemistry', branch: 'IOC', cls: '11', adv: false },
+      { id: 'c5', name: 'States of Matter', sub: 'chemistry', branch: 'PC', cls: '11', adv: true },
+      { id: 'c6', name: 'Thermodynamics', sub: 'chemistry', branch: 'PC', cls: '11', adv: false },
+      { id: 'c7', name: 'Chemical Equilibrium', sub: 'chemistry', branch: 'PC', cls: '11', adv: false },
+      { id: 'c8', name: 'Ionic Equilibrium', sub: 'chemistry', branch: 'PC', cls: '11', adv: false },
+      { id: 'c9', name: 'Redox Reactions', sub: 'chemistry', branch: 'PC', cls: '11', adv: false },
+      { id: 'c10', name: 'Hydrogen', sub: 'chemistry', branch: 'IOC', cls: '11', adv: true },
+      { id: 'c11', name: 'S-Block Elements', sub: 'chemistry', branch: 'IOC', cls: '11', adv: true },
+      { id: 'c12', name: 'P-Block Elements (11th)', sub: 'chemistry', branch: 'IOC', cls: '11', adv: false },
+      { id: 'c13', name: 'Organic Chemistry: Some Basic Principles & Techniques', sub: 'chemistry', branch: 'OC', cls: '11', adv: false },
+      { id: 'c14', name: 'Hydrocarbons', sub: 'chemistry', branch: 'OC', cls: '11', adv: false },
+      { id: 'c15', name: 'Environmental Chemistry', sub: 'chemistry', branch: 'IOC', cls: '11', adv: true },
 
-    function getConfig() {
+      { id: 'c16', name: 'The Solid State', sub: 'chemistry', branch: 'PC', cls: '12', adv: true },
+      { id: 'c17', name: 'Solutions', sub: 'chemistry', branch: 'PC', cls: '12', adv: false },
+      { id: 'c18', name: 'Electrochemistry', sub: 'chemistry', branch: 'PC', cls: '12', adv: false },
+      { id: 'c19', name: 'Chemical Kinetics', sub: 'chemistry', branch: 'PC', cls: '12', adv: false },
+      { id: 'c20', name: 'Surface Chemistry', sub: 'chemistry', branch: 'PC', cls: '12', adv: true },
+      { id: 'c21', name: 'General Principles & Processes of Isolation (Metallurgy)', sub: 'chemistry', branch: 'IOC', cls: '12', adv: true },
+      { id: 'c22', name: 'The P-Block Elements (12th)', sub: 'chemistry', branch: 'IOC', cls: '12', adv: false },
+      { id: 'c23', name: 'The d & f Block Elements', sub: 'chemistry', branch: 'IOC', cls: '12', adv: false },
+      { id: 'c24', name: 'Coordination Compounds', sub: 'chemistry', branch: 'IOC', cls: '12', adv: false },
+      { id: 'c25', name: 'Haloalkanes and Haloarenes', sub: 'chemistry', branch: 'OC', cls: '12', adv: false },
+      { id: 'c26', name: 'Alcohols, Phenols and Ethers', sub: 'chemistry', branch: 'OC', cls: '12', adv: false },
+      { id: 'c27', name: 'Aldehydes, Ketones and Carboxylic Acids', sub: 'chemistry', branch: 'OC', cls: '12', adv: false },
+      { id: 'c28', name: 'Amines', sub: 'chemistry', branch: 'OC', cls: '12', adv: false },
+      { id: 'c29', name: 'Biomolecules', sub: 'chemistry', branch: 'OC', cls: '12', adv: false },
+      { id: 'c30', name: 'Polymers', sub: 'chemistry', branch: 'OC', cls: '12', adv: true },
+      { id: 'c31', name: 'Chemistry in Everyday Life', sub: 'chemistry', branch: 'OC', cls: '12', adv: true },
+
+      // --- PHYSICS ---
+      { id: 'p1', name: 'Basic Mathematics', sub: 'physics', cls: '11' },
+      { id: 'p2', name: 'Units and Measurements', sub: 'physics', cls: '11' },
+      { id: 'p3', name: 'Motion in a Straight line', sub: 'physics', cls: '11' },
+      { id: 'p4', name: 'Motion in a Plane', sub: 'physics', cls: '11' },
+      { id: 'p5', name: 'NLM', sub: 'physics', cls: '11' },
+      { id: 'p6', name: 'WPE & COM & Collision', sub: 'physics', cls: '11' },
+      { id: 'p7', name: 'Rotation', sub: 'physics', cls: '11' },
+      { id: 'p8', name: 'Gravitation', sub: 'physics', cls: '11' },
+      { id: 'p9', name: 'Solids', sub: 'physics', cls: '11' },
+      { id: 'p10', name: 'Fluids', sub: 'physics', cls: '11' },
+      { id: 'p11', name: 'Thermal Properties of Matter', sub: 'physics', cls: '11' },
+      { id: 'p12', name: 'Thermodynamics', sub: 'physics', cls: '11' },
+      { id: 'p13', name: 'KTG', sub: 'physics', cls: '11' },
+      { id: 'p14', name: 'Oscillations', sub: 'physics', cls: '11' },
+      { id: 'p15', name: 'Waves Mechanics', sub: 'physics', cls: '11' },
+
+      { id: 'p16', name: 'Electrostatics', sub: 'physics', cls: '12' },
+      { id: 'p17', name: 'Capacitor', sub: 'physics', cls: '12' },
+      { id: 'p18', name: 'Current', sub: 'physics', cls: '12' },
+      { id: 'p19', name: 'Moving charges and Magnetism', sub: 'physics', cls: '12' },
+      { id: 'p20', name: 'Magnetism and matter', sub: 'physics', cls: '12' },
+      { id: 'p21', name: 'EMI', sub: 'physics', cls: '12' },
+      { id: 'p22', name: 'AC', sub: 'physics', cls: '12' },
+      { id: 'p23', name: 'EM wave', sub: 'physics', cls: '12' },
+      { id: 'p24', name: 'Ray Optics', sub: 'physics', cls: '12' },
+      { id: 'p25', name: 'Wave Optics', sub: 'physics', cls: '12' },
+      { id: 'p26', name: 'Dual Nature', sub: 'physics', cls: '12' },
+      { id: 'p27', name: 'Atoms', sub: 'physics', cls: '12' },
+      { id: 'p28', name: 'Nuclei', sub: 'physics', cls: '12' },
+      { id: 'p29', name: 'Semiconductor', sub: 'physics', cls: '12' },
+
+      // --- MATHS ---
+      { id: 'm1', name: 'Basic Maths', sub: 'maths', cls: '11' },
+      { id: 'm2', name: 'Set, Relation & Function', sub: 'maths', cls: '11' },
+      { id: 'm3', name: 'Trigonometric Function - I', sub: 'maths', cls: '11' },
+      { id: 'm4', name: 'Quadratic Equations', sub: 'maths', cls: '11' },
+      { id: 'm5', name: 'Complex Numbers - I', sub: 'maths', cls: '11' },
+      { id: 'm6', name: 'Linear Inequalities', sub: 'maths', cls: '11' },
+      { id: 'm7', name: 'Sequence & Series', sub: 'maths', cls: '11' },
+      { id: 'm8', name: 'Permutations & Combinations', sub: 'maths', cls: '11' },
+      { id: 'm9', name: 'Binomial Theorem', sub: 'maths', cls: '11' },
+      { id: 'm10', name: 'Straight Lines', sub: 'maths', cls: '11' },
+      { id: 'm11', name: 'Conic Section - I', sub: 'maths', cls: '11' },
+      { id: 'm12', name: 'Conic Section - II', sub: 'maths', cls: '11' },
+      { id: 'm13', name: '3D - Geometry', sub: 'maths', cls: '11' },
+      { id: 'm14', name: 'Limits & Derivatives', sub: 'maths', cls: '11' },
+      { id: 'm15', name: 'Statistics', sub: 'maths', cls: '11' },
+      { id: 'm16', name: 'Probability', sub: 'maths', cls: '11' },
+
+      { id: 'm17', name: 'Inverse Trigonometric Functions', sub: 'maths', cls: '12' },
+      { id: 'm18', name: 'Matrices', sub: 'maths', cls: '12' },
+      { id: 'm19', name: 'Determinants', sub: 'maths', cls: '12' },
+      { id: 'm20', name: 'Continuity & Differentiability', sub: 'maths', cls: '12' },
+      { id: 'm21', name: 'Application of Derivatives', sub: 'maths', cls: '12' },
+      { id: 'm22', name: 'Indefinite Integrals', sub: 'maths', cls: '12' },
+      { id: 'm23', name: 'Definite Integrals', sub: 'maths', cls: '12' },
+      { id: 'm24', name: 'Application of Integrals', sub: 'maths', cls: '12' },
+      { id: 'm25', name: 'Differential Equations', sub: 'maths', cls: '12' },
+      { id: 'm26', name: 'Vector Algebra', sub: 'maths', cls: '12' },
+      { id: 'm27', name: 'Linear Programming', sub: 'maths', cls: '12' },
+      { id: 'm28', name: 'Complex No. - II', sub: 'maths', cls: '12' },
+      { id: 'm29', name: 'Trigonometric Functions - II', sub: 'maths', cls: '12' }
+    ];
+
+    let syllabus = [];
+    let currentFilter = 'all';
+    let saveTimeout = null;
+
+    function getCloudCfg() {
       return {
-        binId: localStorage.getItem('combined_todo_bin_id') || '',
-        apiKey: localStorage.getItem('combined_todo_api_key') || '',
-        configured: localStorage.getItem('combined_todo_configured') === 'true'
+        binId: localStorage.getItem('jee_tracker_bin_id') || '',
+        apiKey: localStorage.getItem('jee_tracker_api_key') || '',
+        configured: localStorage.getItem('jee_tracker_configured') === 'true'
       };
     }
 
-    function openSetup() {
-      const cfg = getConfig();
+    function setSyncStatus(badge, text) {
+      document.getElementById('syncBadge').innerText = badge;
+      if (text) document.getElementById('syncStatusText').innerText = text;
+    }
+
+    function openSyncModal() {
+      const cfg = getCloudCfg();
       document.getElementById('cfgBinId').value = cfg.binId;
       document.getElementById('cfgApiKey').value = cfg.apiKey;
-      document.getElementById('cancelSetupBtn').style.display = cfg.configured ? 'inline-block' : 'none';
-      document.getElementById('setupModal').classList.add('open');
+      document.getElementById('cancelSyncBtn').style.display = cfg.configured ? 'inline-flex' : 'none';
+      document.getElementById('syncModal').classList.add('active');
     }
 
-    function closeSetup() {
-      document.getElementById('setupModal').classList.remove('open');
+    function closeSyncModal() {
+      document.getElementById('syncModal').classList.remove('active');
     }
 
-    function saveSetup() {
+    function saveSyncConfig() {
       const binId = document.getElementById('cfgBinId').value.trim();
       const apiKey = document.getElementById('cfgApiKey').value.trim();
       if (!binId || !apiKey) return;
 
-      localStorage.setItem('combined_todo_bin_id', binId);
-      localStorage.setItem('combined_todo_api_key', apiKey);
-      localStorage.setItem('combined_todo_configured', 'true');
-      closeSetup();
-      loadTasks();
+      localStorage.setItem('jee_tracker_bin_id', binId);
+      localStorage.setItem('jee_tracker_api_key', apiKey);
+      localStorage.setItem('jee_tracker_configured', 'true');
+      closeSyncModal();
+      pullFromCloud(true);
     }
 
-    function setStatus(msg) {
-      document.getElementById('syncStatus').textContent = msg;
+    function loadLocalSyllabus() {
+      const stored = localStorage.getItem('jee_syllabus_v2');
+      if (stored) {
+        try {
+          syllabus = JSON.parse(stored);
+          return;
+        } catch (e) {}
+      }
+      syllabus = DEFAULT_DATA.map((ch, idx) => ({
+        ...ch,
+        lec: false,
+        pyq: false,
+        rev: false,
+        order: idx
+      }));
+      localStorage.setItem('jee_syllabus_v2', JSON.stringify(syllabus));
     }
 
-    async function loadTasks() {
-      const cfg = getConfig();
+    async function pullFromCloud(isInitialConnect = false) {
+      const cfg = getCloudCfg();
       if (!cfg.configured || !cfg.binId || !cfg.apiKey) {
-        openSetup();
+        openSyncModal();
         return;
       }
-      setStatus('Syncing...');
+
+      setSyncStatus('Syncing...', 'Fetching latest syllabus progress...');
       try {
         const res = await fetch(`https://api.jsonbin.io/v3/b/${cfg.binId}/latest`, {
           headers: { 'X-Master-Key': cfg.apiKey }
         });
         if (!res.ok) throw new Error('Fetch failed');
         const data = await res.json();
-        tasks = Array.isArray(data.record.tasks) ? data.record.tasks : [];
-        render();
-        setStatus('Synced • ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-      } catch (e) {
-        setStatus('Sync error — check Sync Config');
+        const rec = data.record || {};
+
+        if (Array.isArray(rec.syllabus) && rec.syllabus.length > 0) {
+          syllabus = rec.syllabus;
+          localStorage.setItem('jee_syllabus_v2', JSON.stringify(syllabus));
+          if (rec.targetDate) {
+            dateInput.value = rec.targetDate;
+            localStorage.setItem('jee_target_date_val', rec.targetDate);
+            renderCountdown();
+          }
+          renderList();
+          updateMetrics();
+          setSyncStatus('Synced', 'Last synced at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+        } else if (isInitialConnect) {
+          // Bin is empty or had old to-do data; initialize with current syllabus
+          await pushToCloud();
+        }
+      } catch (err) {
+        setSyncStatus('Offline', 'Could not reach cloud — check Sync Config');
       }
     }
 
-    async function saveTasks() {
-      const cfg = getConfig();
-      if (!cfg.binId || !cfg.apiKey) return openSetup();
-      render();
-      setStatus('Saving...');
+    async function pushToCloud() {
+      const cfg = getCloudCfg();
+      if (!cfg.configured || !cfg.binId || !cfg.apiKey) return;
+
+      setSyncStatus('Saving...', 'Saving progress to cloud...');
       try {
         const res = await fetch(`https://api.jsonbin.io/v3/b/${cfg.binId}`, {
           method: 'PUT',
@@ -537,97 +880,397 @@
             'Content-Type': 'application/json',
             'X-Master-Key': cfg.apiKey
           },
-          body: JSON.stringify({ tasks })
+          body: JSON.stringify({
+            syllabus,
+            targetDate: dateInput.value,
+            updatedAt: new Date().toISOString()
+          })
         });
         if (!res.ok) throw new Error('Save failed');
-        setStatus('Saved • ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-      } catch (e) {
-        setStatus('Save failed');
+        setSyncStatus('Synced', 'Saved at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      } catch (err) {
+        setSyncStatus('Save Error', 'Saved locally — cloud sync failed');
       }
     }
 
-    function addTask(e) {
-      e.preventDefault();
-      const input = document.getElementById('taskInput');
-      const owner = document.getElementById('ownerSelect').value;
-      const text = input.value.trim();
-      if (!text) return;
-
-      tasks.unshift({
-        id: Date.now().toString(),
-        text,
-        owner,
-        done: false
-      });
-      input.value = '';
-      saveTasks();
+    function persistData() {
+      localStorage.setItem('jee_syllabus_v2', JSON.stringify(syllabus));
+      updateMetrics();
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(pushToCloud, 600);
     }
 
-    function toggleTask(id) {
-      tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
-      saveTasks();
+    function updateMetrics() {
+      const calcProgress = (items) => {
+        if (!items.length) return 0;
+        const total = items.length * 3;
+        const done = items.reduce((acc, c) => acc + (c.lec ? 1 : 0) + (c.pyq ? 1 : 0) + (c.rev ? 1 : 0), 0);
+        return Math.round((done / total) * 100);
+      };
+
+      const overall = calcProgress(syllabus);
+      const phy = calcProgress(syllabus.filter(c => c.sub === 'physics'));
+      const chem = calcProgress(syllabus.filter(c => c.sub === 'chemistry'));
+      const math = calcProgress(syllabus.filter(c => c.sub === 'maths'));
+
+      document.getElementById('statOverallNum').innerText = `${overall}%`;
+      document.getElementById('statOverallBar').style.width = `${overall}%`;
+
+      document.getElementById('statPhyNum').innerText = `${phy}%`;
+      document.getElementById('statPhyBar').style.width = `${phy}%`;
+
+      document.getElementById('statChemNum').innerText = `${chem}%`;
+      document.getElementById('statChemBar').style.width = `${chem}%`;
+
+      document.getElementById('statMathNum').innerText = `${math}%`;
+      document.getElementById('statMathBar').style.width = `${math}%`;
     }
 
-    function deleteTask(id) {
-      tasks = tasks.filter(t => t.id !== id);
-      saveTasks();
-    }
+    // Countdown Handler
+    const dateInput = document.getElementById('targetDateInput');
+    const savedDate = localStorage.getItem('jee_target_date_val') || '2027-01-24';
+    dateInput.value = savedDate;
 
-    function clearDone() {
-      tasks = tasks.filter(t => !t.done);
-      saveTasks();
-    }
+    function renderCountdown() {
+      const targetTime = new Date(dateInput.value).getTime();
+      const now = new Date().getTime();
+      const diff = targetTime - now;
 
-    function setFilter(filter, btn) {
-      currentFilter = filter;
-      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      render();
-    }
-
-    function render() {
-      const list = document.getElementById('taskList');
-      list.innerHTML = '';
-
-      const total = tasks.length;
-      const completed = tasks.filter(t => t.done).length;
-      const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
-
-      document.getElementById('progressLabel').textContent = `Combined Progress: ${completed} / ${total} completed`;
-      document.getElementById('progressPercent').textContent = `${pct}%`;
-      document.getElementById('progressFill').style.width = `${pct}%`;
-
-      const filtered = currentFilter === 'All' ? tasks : tasks.filter(t => t.owner === currentFilter);
-
-      if (filtered.length === 0) {
-        list.innerHTML = `<div style="text-align:center; color:var(--muted); padding:24px; font-size:0.9rem;">No tasks added yet.</div>`;
+      if (isNaN(diff) || diff <= 0) {
+        document.getElementById('countdownDisplay').innerText = 'Exam Day';
         return;
       }
 
-      filtered.forEach(task => {
-        const div = document.createElement('div');
-        div.className = 'task-item' + (task.done ? ' done' : '');
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
 
-        const tagClass = task.owner === 'Student-2' ? 'tag-s2' : 'tag-s1';
+      const format = (n) => String(n).padStart(2, '0');
+      document.getElementById('countdownDisplay').innerText = `${days}d ${format(hours)}h ${format(mins)}m`;
+    }
 
-        div.innerHTML = `
-          <div class="task-left">
-            <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask('${task.id}')" />
-            <span class="task-text">${escapeHtml(task.text)}</span>
+    dateInput.addEventListener('change', (e) => {
+      localStorage.setItem('jee_target_date_val', e.target.value);
+      renderCountdown();
+      persistData();
+    });
+
+    function switchFilter(type) {
+      currentFilter = type;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.toLowerCase() === type);
+      });
+      renderList();
+    }
+
+    const SECTIONS_CONFIG = [
+      { id: 'phy-11', title: 'Physics — Class 11th', filter: c => c.sub === 'physics' && c.cls === '11' },
+      { id: 'phy-12', title: 'Physics — Class 12th', filter: c => c.sub === 'physics' && c.cls === '12' },
+      { id: 'chem-pc', title: 'Physical Chemistry (PC)', filter: c => c.sub === 'chemistry' && c.branch === 'PC' },
+      { id: 'chem-ioc', title: 'Inorganic Chemistry (IOC)', filter: c => c.sub === 'chemistry' && c.branch === 'IOC' },
+      { id: 'chem-oc', title: 'Organic Chemistry (OC)', filter: c => c.sub === 'chemistry' && c.branch === 'OC' },
+      { id: 'math-11', title: 'Maths — Class 11th', filter: c => c.sub === 'maths' && c.cls === '11' },
+      { id: 'math-12', title: 'Maths — Class 12th', filter: c => c.sub === 'maths' && c.cls === '12' },
+      { id: 'other', title: 'Additional Topics', filter: c => !['physics', 'chemistry', 'maths'].includes(c.sub) }
+    ];
+
+    function renderList() {
+      const container = document.getElementById('syllabusContainer');
+      container.innerHTML = '';
+
+      const activeList = syllabus.filter(c => currentFilter === 'all' || c.sub === currentFilter);
+
+      SECTIONS_CONFIG.forEach(sec => {
+        const secChapters = activeList.filter(sec.filter);
+        if (secChapters.length === 0) return;
+
+        const secBlock = document.createElement('div');
+        secBlock.className = 'section-block';
+
+        const secHeader = document.createElement('div');
+        secHeader.className = 'section-header';
+        secHeader.innerHTML = `
+          <div class="section-heading-text">
+            ${sec.title}
+            <span class="section-count-badge">${secChapters.length}</span>
           </div>
-          <span class="owner-tag ${tagClass}">${escapeHtml(task.owner)}</span>
-          <button class="del-btn" onclick="deleteTask('${task.id}')" title="Delete">✕</button>
         `;
-        list.appendChild(div);
+        secBlock.appendChild(secHeader);
+
+        const listDiv = document.createElement('div');
+        listDiv.className = 'chapter-list';
+        listDiv.dataset.sectionId = sec.id;
+
+        secChapters.forEach(chap => {
+          listDiv.appendChild(createChapterElement(chap));
+        });
+
+        secBlock.appendChild(listDiv);
+        container.appendChild(secBlock);
+      });
+
+      attachDragAndDrop();
+    }
+
+    function createChapterElement(chap) {
+      const allDone = chap.lec && chap.pyq && chap.rev;
+      const el = document.createElement('div');
+      el.className = 'chapter-item';
+      el.dataset.id = chap.id;
+
+      let badgeHtml = '';
+      if (chap.branch) badgeHtml += `<span class="tag tag-${chap.branch.toLowerCase()}">${chap.branch}</span>`;
+      if (chap.adv) badgeHtml += `<span class="tag tag-adv">Adv</span>`;
+
+      el.innerHTML = `
+        <div class="chapter-item-left">
+          <div class="drag-handle" title="Drag to reorder" draggable="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="9" cy="6" r="1.5" /><circle cx="15" cy="6" r="1.5" />
+              <circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" />
+              <circle cx="9" cy="18" r="1.5" /><circle cx="15" cy="18" r="1.5" />
+            </svg>
+          </div>
+          ${badgeHtml}
+          <div class="chapter-title-wrap">
+            <span class="chapter-name ${allDone ? 'all-done' : ''}"
+                  contenteditable="true"
+                  spellcheck="false"
+                  onblur="saveTitle('${chap.id}', this)"
+                  onkeydown="handleTitleKey(event, this)">${chap.name}</span>
+            <button class="btn-edit-title" title="Edit name" onclick="focusTitle('${chap.id}')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="chapter-item-right">
+          <label class="checkbox-pill">
+            <input type="checkbox" ${chap.lec ? 'checked' : ''} onchange="toggleField('${chap.id}', 'lec')" />
+            <span>Lec/Notes</span>
+          </label>
+          <label class="checkbox-pill">
+            <input type="checkbox" ${chap.pyq ? 'checked' : ''} onchange="toggleField('${chap.id}', 'pyq')" />
+            <span>PYQs</span>
+          </label>
+          <label class="checkbox-pill">
+            <input type="checkbox" ${chap.rev ? 'checked' : ''} onchange="toggleField('${chap.id}', 'rev')" />
+            <span>Rev</span>
+          </label>
+          <button class="btn-remove-chap" title="Delete chapter" onclick="removeChapter('${chap.id}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      `;
+      return el;
+    }
+
+    function toggleField(id, field) {
+      const item = syllabus.find(c => c.id === id);
+      if (item) {
+        item[field] = !item[field];
+        persistData();
+        const card = document.querySelector(`.chapter-item[data-id="${id}"]`);
+        if (card) {
+          const title = card.querySelector('.chapter-name');
+          title.classList.toggle('all-done', !!(item.lec && item.pyq && item.rev));
+        }
+      }
+    }
+
+    function focusTitle(id) {
+      const card = document.querySelector(`.chapter-item[data-id="${id}"]`);
+      if (card) {
+        const titleSpan = card.querySelector('.chapter-name');
+        titleSpan.focus();
+        const range = document.createRange();
+        const sel = window.getSelection();
+        range.selectNodeContents(titleSpan);
+        range.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    }
+
+    function handleTitleKey(e, el) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        el.blur();
+      }
+    }
+
+    function saveTitle(id, el) {
+      const val = el.innerText.trim();
+      const item = syllabus.find(c => c.id === id);
+      if (item && val && val !== item.name) {
+        item.name = val;
+        persistData();
+      } else if (item && !val) {
+        el.innerText = item.name;
+      }
+    }
+
+    function removeChapter(id) {
+      syllabus = syllabus.filter(c => c.id !== id);
+      persistData();
+      renderList();
+    }
+
+    let draggedElement = null;
+
+    function attachDragAndDrop() {
+      document.querySelectorAll('.chapter-list').forEach(list => {
+        list.querySelectorAll('.chapter-item').forEach(item => {
+          const handle = item.querySelector('.drag-handle');
+
+          handle.addEventListener('dragstart', (e) => {
+            draggedElement = item;
+            item.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', item.dataset.id);
+          });
+
+          handle.addEventListener('dragend', () => {
+            if (draggedElement) draggedElement.classList.remove('dragging');
+            document.querySelectorAll('.chapter-item').forEach(i => i.classList.remove('drag-over-top', 'drag-over-bottom'));
+            draggedElement = null;
+          });
+
+          item.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            if (!draggedElement || draggedElement === item || draggedElement.parentNode !== item.parentNode) return;
+            const rect = item.getBoundingClientRect();
+            const midpoint = rect.top + rect.height / 2;
+            item.classList.remove('drag-over-top', 'drag-over-bottom');
+            item.classList.add(e.clientY < midpoint ? 'drag-over-top' : 'drag-over-bottom');
+          });
+
+          item.addEventListener('dragleave', () => {
+            item.classList.remove('drag-over-top', 'drag-over-bottom');
+          });
+
+          item.addEventListener('drop', (e) => {
+            e.preventDefault();
+            item.classList.remove('drag-over-top', 'drag-over-bottom');
+            if (!draggedElement || draggedElement === item || draggedElement.parentNode !== item.parentNode) return;
+            const rect = item.getBoundingClientRect();
+            const insertBefore = e.clientY < rect.top + rect.height / 2;
+            const parent = item.parentNode;
+            if (insertBefore) parent.insertBefore(draggedElement, item);
+            else parent.insertBefore(draggedElement, item.nextSibling);
+            syncArrayOrderFromDOM();
+          });
+        });
       });
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    function syncArrayOrderFromDOM() {
+      const domOrder = Array.from(document.querySelectorAll('.chapter-item')).map(card => card.dataset.id);
+      syllabus.sort((a, b) => {
+        const idxA = domOrder.indexOf(a.id);
+        const idxB = domOrder.indexOf(b.id);
+        if (idxA === -1 || idxB === -1) return 0;
+        return idxA - idxB;
+      });
+      persistData();
     }
 
-    loadTasks();
-    setInterval(loadTasks, 30000);
+    function openAddModal() {
+      document.getElementById('addModal').classList.add('active');
+      document.getElementById('newChapName').value = '';
+      document.getElementById('newChapName').focus();
+      checkModalBranchVisibility();
+    }
+
+    function closeAddModal() {
+      document.getElementById('addModal').classList.remove('active');
+    }
+
+    function checkModalBranchVisibility() {
+      const sub = document.getElementById('newChapSub').value;
+      document.getElementById('branchSelectGroup').style.display = sub === 'chemistry' ? 'flex' : 'none';
+    }
+
+    function saveNewChapter() {
+      const name = document.getElementById('newChapName').value.trim();
+      if (!name) return;
+
+      const sub = document.getElementById('newChapSub').value;
+      const cls = document.getElementById('newChapCls').value;
+      const branch = sub === 'chemistry' ? document.getElementById('newChapBranch').value : null;
+
+      syllabus.push({
+        id: 'c_' + Date.now(),
+        name,
+        sub,
+        cls,
+        branch,
+        adv: false,
+        lec: false,
+        pyq: false,
+        rev: false
+      });
+
+      persistData();
+      closeAddModal();
+      renderList();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(syllabus, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jee_prep_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const parsed = JSON.parse(event.target.result);
+          if (Array.isArray(parsed)) {
+            syllabus = parsed;
+            persistData();
+            renderList();
+          }
+        } catch (err) {}
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function resetToDefault() {
+      syllabus = DEFAULT_DATA.map((ch, idx) => ({
+        ...ch,
+        lec: false,
+        pyq: false,
+        rev: false,
+        order: idx
+      }));
+      persistData();
+      renderList();
+    }
+
+    // Startup
+    loadLocalSyllabus();
+    renderCountdown();
+    renderList();
+    updateMetrics();
+    pullFromCloud();
+    setInterval(renderCountdown, 30000);
   </script>
 </body>
 </html>
